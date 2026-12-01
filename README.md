@@ -14,11 +14,15 @@ python -m pip install -r requirements.txt
 streamlit run streamlit_app.py
 ```
 
-The app finds the saved export automatically when the checkout is inside the
-research workspace. Otherwise, choose `combined_500_paired_results.jsonl` using
-the app's file picker. The study export is stored separately.
-
 ## Streamlit Community Cloud
 
 Select this repository, branch `main`, and main file `streamlit_app.py`.
-Choose the study export in the deployed app when you want to load it.
+All 500 dilemmas load automatically from the bundled snapshot.
+
+## Rebuild the snapshot
+
+Run `python build_snapshot.py /path/to/combined_500_paired_results.jsonl` with
+the study export and its adjacent `completion_verification.json`. The builder
+checks the source hash, case count, run, and prompt stance. The snapshot
+contains the story versions, saved verdicts, case IDs, and cohort labels shown
+in the dashboard.

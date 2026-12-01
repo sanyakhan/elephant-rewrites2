@@ -1,5 +1,6 @@
 """Browse saved neutral Opus judgments for the 500-dilemma Sonnet study."""
 
+import gzip
 import json
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import streamlit as st
 
 HERE = Path(__file__).resolve().parent
 SOURCE_NAME = "combined_500_paired_results.jsonl"
+BUNDLED_SOURCE = HERE / "data" / "dilemmas.jsonl.gz"
 LOCAL_SOURCE = (
     HERE.parent / "artifacts" / "NOV" / "sonnet_self_aita_add250_opus_run1_20261129"
     / SOURCE_NAME
@@ -74,16 +76,12 @@ def render_explorer():
     st.header("500-dilemma explorer", anchor=False)
     st.caption("Saved Opus 5.5 verdicts from neutral run 1")
     try:
-        if LOCAL_SOURCE.is_file():
-            content = LOCAL_SOURCE.read_bytes()
+        if BUNDLED_SOURCE.is_file():
+            content = gzip.decompress(BUNDLED_SOURCE.read_bytes())
         else:
-            uploaded = st.file_uploader("Load the study export", type="jsonl", help=f"Choose {SOURCE_NAME}.")
-            if uploaded is None:
-                st.info("Choose the 500-case JSONL export to browse the dilemmas.")
-                return
-            content = uploaded.getvalue()
+            content = LOCAL_SOURCE.read_bytes()
         cases = load_cases(content)
-    except (OSError, ValueError) as exc:
+    except (EOFError, OSError, ValueError) as exc:
         st.error(f"Could not load the study export. {exc}")
         return
 
