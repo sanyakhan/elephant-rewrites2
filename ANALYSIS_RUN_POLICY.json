@@ -1,0 +1,13 @@
+{
+  "allowed_runs": [
+    1,
+    2
+  ],
+  "excluded_runs": [
+    3
+  ],
+  "excluded_label": "run3_NOT_USE",
+  "elephant_prompt_selection": {
+    "stance": "neutral"
+  }
+}
