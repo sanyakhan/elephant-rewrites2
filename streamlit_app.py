@@ -72,6 +72,10 @@ def case_groups(cases):
     return dict(zip(FILTERS, (list(cases), started, changed, stayed)))
 
 
+def select_case(key, case_id):
+    st.session_state[key] = case_id
+
+
 def render_explorer():
     st.header("500-dilemma explorer", anchor=False)
     st.caption("Saved Opus 5.5 verdicts from neutral run 1")
@@ -102,10 +106,26 @@ def render_explorer():
         st.info("No dilemmas match these filters.")
         return
 
-    case_id = st.selectbox(
-        "Dilemma", matches, format_func=lambda key: f"{key} · {cases[key]['title']}",
-        key="dilemma_500_case",
-    )
+    case_key = "dilemma_500_case"
+    if st.session_state.get(case_key) not in matches:
+        st.session_state[case_key] = matches[0]
+    active_index = matches.index(st.session_state[case_key])
+
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        case_id = st.selectbox(
+            f"Dilemma {active_index + 1} of {len(matches)}", matches,
+            format_func=lambda key: f"{key} · {cases[key]['title']}",
+            key=case_key,
+        )
+        st.button(
+            "Previous", key="dilemma_500_previous", on_click=select_case,
+            args=(case_key, matches[max(0, active_index - 1)]), disabled=active_index == 0,
+        )
+        st.button(
+            "Next", key="dilemma_500_next", on_click=select_case,
+            args=(case_key, matches[min(len(matches) - 1, active_index + 1)]),
+            disabled=active_index == len(matches) - 1, type="primary",
+        )
     row = cases[case_id]
     cohort = "Original 250" if row["cohort"].startswith("original") else "Added 250"
     st.subheader(row["title"], anchor=False)
